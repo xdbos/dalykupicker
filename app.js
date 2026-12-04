@@ -193,7 +193,7 @@ function analyse(subject, tt, busy, upcomingOnly, myTitles) {
 // ---------- data loading ----------
 async function getJSON(u) { try { const r = await fetch(u, { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; } }
 async function load() {
-  const [ia, is, ta, ts, g, mg, cfg] = await Promise.all(['ind_autumn', 'ind_spring', 'tt_autumn', 'tt_spring', 'groups', 'mygroups', 'config'].map(n => getJSON(`data/${n}.json`)));
+  const [ia, is, ta, ts, g, mg, cfg] = await Promise.all(['ind_autumn', 'ind_spring', 'tt_autumn', 'tt_spring', 'groups', 'mygroups', 'config'].map(n => n === 'config' && STATIC ? null : getJSON(`data/${n}.json`)));
   state.ind = { autumn: ia, spring: is };
   for (const [k, t] of [['autumn', ta], ['spring', ts]]) {
     state.tt[k] = t ? { fetched: t.fetched, byId: new Map(t.subjects.map(x => [x.id, x])) } : null;
