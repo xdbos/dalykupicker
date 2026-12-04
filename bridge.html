@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="lt"><head><meta charset="utf-8"><title>DalykuPicker – tiltas</title>
+<style>body{font:14px system-ui;margin:2rem;background:#fff;color:#222}</style></head>
+<body>
+<p id="s">…</p>
+<script>
+// Fallback transport for browsers that block popups/iframes to localhost.
+// #go            -> builds the sync boot data and navigates to tvarkarasciai.vu.lt with it in the hash
+// #save=<name>&part=<i>&of=<n>&back=<url>&d=<base64 json chunk>  -> stores chunk; when all parts are in, saves data/<name>.json
+const S = document.getElementById('s');
+const b64e = s => btoa(unescape(encodeURIComponent(s)));
+const b64d = s => decodeURIComponent(escape(atob(s)));
+(async () => {
+  const h = location.hash.slice(1);
+  if (h === 'go') {
+    const j = async u => { const r = await fetch(u); return r.ok ? r.json() : null; };
+    const slim = l => l && { label: l.label, subjects: l.subjects.map(s => ({ id: s.id, name: s.name, faculty: s.faculty, tt: s.tt && { fac: s.tt.fac, slug: s.tt.slug } })) };
+    const boot = { ind: { autumn: slim(await j('/data/ind_autumn.json')), spring: slim(await j('/data/ind_spring.json')) }, config: await j('/data/config.json') };
+    const code = await (await fetch('/scraper.js')).text();
+    location.href = 'https://tvarkarasciai.vu.lt/mif/#dpboot=' + b64e(JSON.stringify({ boot, code }));
+    return;
+  }
+  const p = new URLSearchParams(h);
+  if (p.get('save')) {
+    const name = p.get('save'), part = +p.get('part'), of = +p.get('of');
+    sessionStorage.setItem('dp_' + name + '_' + part, p.get('d'));
+    let all = '';
+    for (let i = 0; i < of; i++) {
+      const c = sessionStorage.getItem('dp_' + name + '_' + i);
+      if (c == null) { all = null; break; }
+      all += c;
+    }
+    if (all != null) {
+      const r = await fetch('/api/save/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: b64d(all) });
+      S.textContent = r.ok ? 'Išsaugota: ' + name : 'Klaida: ' + r.status;
+      for (let i = 0; i < of; i++) sessionStorage.removeItem('dp_' + name + '_' + i);
+    } else S.textContent = `Gauta dalis ${part + 1}/${of} (${name})`;
+    document.title = 'DP ' + S.textContent;
+    const back = p.get('back');
+    if (back && back.startsWith('https://tvarkarasciai.vu.lt/')) setTimeout(() => location.href = back, 300);
+  }
+})();
+</script>
+</body></html>

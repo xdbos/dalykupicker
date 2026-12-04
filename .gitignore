@@ -1,0 +1,5 @@
+__pycache__/
+site/
+data/config.json
+data/prog_*.json
+.claude/settings.local.json

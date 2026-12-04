@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="lt"><head><meta charset="utf-8"><title>DalykuPicker – gavėjas</title>
+<style>body{font:14px system-ui;margin:2rem;background:#fff;color:#222}pre{white-space:pre-wrap}</style></head>
+<body>
+<h3>DalykuPicker duomenų gavėjas</h3>
+<p>Šis langas priima duomenis iš tvarkarasciai.vu.lt ir išsaugo juos į <code>data/</code>. Neuždarykite, kol baigsis.</p>
+<pre id="log"></pre>
+<script>
+const log = m => { document.getElementById('log').textContent += m + '\n'; };
+const SOURCE = 'https://tvarkarasciai.vu.lt';
+window.addEventListener('message', async ev => {
+  if (ev.origin !== SOURCE || !ev.data || ev.data.dp !== 'save') return;
+  const { name, payload, id } = ev.data;
+  try {
+    const r = await fetch('/api/save/' + encodeURIComponent(name), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    log('✔ išsaugota: ' + name);
+    ev.source.postMessage({ dp: 'saved', id, ok: true }, SOURCE);
+  } catch (e) {
+    log('✖ ' + name + ': ' + e);
+    ev.source.postMessage({ dp: 'saved', id, ok: false, error: String(e) }, SOURCE);
+  }
+});
+window.addEventListener('message', ev => {
+  if (ev.origin === SOURCE && ev.data && ev.data.dp === 'done') log('Viskas baigta. Šį langą galite uždaryti.');
+});
+const HOST = window.opener || (window.parent !== window ? window.parent : null);
+(async () => {
+  if (!HOST) { log('Šį langą atidaro žymelė „DalykuPicker sync“ iš tvarkarasciai.vu.lt.'); return; }
+  const j = async u => { const r = await fetch(u); return r.ok ? r.json() : null; };
+  const code = await (await fetch('/scraper.js')).text();
+  const boot = { ind: { autumn: await j('/data/ind_autumn.json'), spring: await j('/data/ind_spring.json') }, config: await j('/data/config.json') };
+  if (!boot.ind.autumn && !boot.ind.spring) { log('Nėra individualiųjų studijų sąrašo. Paleiskite server.py iš naujo.'); return; }
+  HOST.postMessage({ dp: 'boot', code, boot }, SOURCE);
+  log('Paruošta. Sinchronizacija vyksta tvarkarasciai.vu.lt kortelėje…');
+})();
+</script>
+</body></html>

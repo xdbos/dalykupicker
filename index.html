@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DalykuPicker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>DalykuPicker</h1>
+    <span class="sub">VU individual studies that fit your timetable</span>
+  </div>
+  <div class="seg" id="semSeg" role="tablist" aria-label="Semester">
+    <button data-sem="autumn" role="tab">Autumn <small>Sep–Jan</small></button>
+    <button data-sem="spring" role="tab">Spring <small>Feb–Jun</small></button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="side">
+    <section class="panel">
+      <h2>1 · Your timetable</h2>
+      <p class="hint">On <a href="https://tvarkarasciai.vu.lt/mif/" target="_blank" rel="noopener">tvarkarasciai.vu.lt</a> open your group → <b>Eksportuoti</b> → untick electives you don't take → download the <code>.ics</code>. Do it for both semesters (switch semester at the top of that site).</p>
+      <label class="file">
+        <input type="file" id="icsInput" accept=".ics,text/calendar" multiple>
+        <span>Import .ics file(s)</span>
+      </label>
+      <details class="alt">
+        <summary>…or pick your group<span class="local-only"> (needs a sync)</span></summary>
+        <input type="search" id="groupSearch" placeholder="Search group, e.g. Informatika 2k" list="groupList">
+        <datalist id="groupList"></datalist>
+        <button id="addGroup" class="btn small">Add group</button>
+        <ul id="myGroupsList" class="chips"></ul>
+      </details>
+      <div id="calSummary" class="cal-summary"></div>
+      <label class="field" id="subgroupBox" style="display:none"><span>Your subgroup</span><select id="subgroup"></select></label>
+      <details id="mySubjectsBox" class="my-subjects">
+        <summary>Sessions counted as busy</summary>
+        <p class="hint">Untick lectures/subgroups you don't actually attend.</p>
+        <div id="mySubjects"></div>
+      </details>
+      <button id="clearCal" class="btn ghost small">Clear imported timetable</button>
+    </section>
+
+    <section class="panel">
+      <h2>2 · Filters</h2>
+      <label class="field"><span>Programme</span><input type="search" id="fProgram" list="programList" placeholder="Your study programme (like vu.lt/ind)"></label>
+      <datalist id="programList"></datalist>
+      <div id="programInfo" class="hint"></div>
+      <label class="field"><span>Search</span><input type="search" id="q" placeholder="Subject, lecturer…"></label>
+      <label class="field"><span>Faculty</span><select id="fFaculty"><option value="">All faculties</option></select></label>
+      <label class="field"><span>Block</span><select id="fBlock"><option value="">All blocks</option></select></label>
+      <label class="field"><span>Language</span><select id="fLang"><option value="">Any</option></select></label>
+      <label class="field"><span>Delivery</span><select id="fMode"><option value="">Any</option></select></label>
+      <label class="field"><span>Allowed clashes</span><input type="number" id="fTol" min="0" value="0"></label>
+      <label class="check"><input type="checkbox" id="fUpcoming" checked> Only count upcoming dates</label>
+      <label class="check"><input type="checkbox" id="fFree"> Hide full (no free seats)</label>
+      <label class="check"><input type="checkbox" id="fClashing"> Show clashing subjects too</label>
+      <label class="check"><input type="checkbox" id="fUnknown"> Show subjects with no timetable</label>
+      <label class="field"><span>Sort</span><select id="fSort">
+        <option value="clash">Fewest clashes</option>
+        <option value="name">Name</option>
+        <option value="seats">Most free seats</option>
+      </select></label>
+    </section>
+
+    <section class="panel">
+      <h2>Data</h2>
+      <div id="dataInfo" class="hint"></div>
+      <details class="alt local-only">
+        <summary>Refresh timetables (sync)</summary>
+        <ol class="hint steps">
+          <li>Drag this to your bookmarks bar: <a id="bookmarklet" class="bookmarklet" href="#">DalykuPicker sync</a></li>
+          <li>Open <a href="https://tvarkarasciai.vu.lt/mif/" target="_blank" rel="noopener">tvarkarasciai.vu.lt</a> and click the bookmark.</li>
+          <li>Allow the popup. When the box says done, reload this page.</li>
+        </ol>
+        <p class="hint">The list of subjects itself (vu.lt/ind) refreshes when you start the server with <code>--refresh</code>.</p>
+      </details>
+    </section>
+  </aside>
+
+  <section class="results">
+    <div class="resbar">
+      <div id="count" class="count"></div>
+      <div class="legend"><span class="dot ok"></span>no clash <span class="dot warn"></span>some clashes <span class="dot unk"></span>no timetable</div>
+    </div>
+    <div id="week" class="week" aria-label="Weekly view"></div>
+    <div id="list" class="list"></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
